@@ -236,8 +236,8 @@ import { fileURLToPath } from 'node:url'
 // ?v=3 (devboard.css v48 inside, part 16 of 19) — every marker gate held, the
 // rtl-LAST tail-check held, ZERO seam drift (no JS touched, the counts hold
 // at 7+2/3/0). The version ladder rides the autorelease to the next step.
-const PIN_REF = 'b930b8c7'
-const PIN_PACKAGE_VERSION = '0.4.1.53'
+const PIN_REF = '5a10b036'
+const PIN_PACKAGE_VERSION = '0.4.1.57'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -6737,8 +6737,8 @@ function verifyDist(outDir, fileMap, src) {
     if (!indexHtml.includes('/js/devboard.js?v=41')) problems.push('index.html: the devboard.js tag must read ?v=41 (the S260 round — the S259 finding\'s tag-merge fix)')
     if (!indexHtml.includes('/js/due-control.js?v=3')) problems.push('index.html: the due-control.js tag must read ?v=3 (the S256/FE-13 esc-twin bump)')
     if (!indexHtml.includes('/js/emoji-picker.js?v=4')) problems.push('index.html: the emoji-picker.js tag must read ?v=4 (the S243 emoji identity — S248 manifest entry)')
-    if (!indexHtml.includes('/js/i18n-en.js?v=112')) problems.push('index.html: the i18n-en.js tag must read ?v=112 (the S258 st.filteredBy/filterReset + db.moveTo/movedTo keys)')
-    if (!indexHtml.includes('/js/i18n.js?v=165')) problems.push('index.html: the i18n.js tag must read ?v=165 (the i18n-fa v106 injector carrier)')
+    if (!indexHtml.includes('/js/i18n-en.js?v=116')) problems.push('index.html: the i18n-en.js tag must read ?v=116 (the MCP Phase 4 re-pin — the approval-inbox keys ride the evergreen v115 round)')
+    if (!indexHtml.includes('/js/i18n.js?v=169')) problems.push('index.html: the i18n.js tag must read ?v=169 (the i18n-fa v110 injector carrier)')
     // S256: claude-dark-theme.css?v=32 rides INSIDE board-bundle (part 18 of 19); the tag is gone — the S247b contrast block is pinned from the bundle's bytes below
     const dueCtl = readDistText(outDir, 'js/due-control.js')
     if (!dueCtl.includes('window.HibanaDueControl')) problems.push('js/due-control.js: the HibanaDueControl API is missing (the S244 shared date control)')
