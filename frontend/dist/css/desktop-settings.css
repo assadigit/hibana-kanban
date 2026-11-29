@@ -68,6 +68,50 @@
   overflow-wrap: anywhere;
 }
 
+/* S267 M3 — the INVITE block (the web parity): a compact group between the
+   identity line and Sign out. The heading rides the sheet's h4 grammar; the
+   email row mirrors the GitHub-access token row (input + inline ghost buttons);
+   the generated code row is a <code> chip + its copy button. */
+.db-settings-invite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-block: 0.65rem 0.2rem;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--line);
+}
+.db-settings-invite-heading {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--text-label-weight, 500);
+  color: var(--muted);
+}
+.db-settings-invite-email {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.db-settings-invite-email input {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+.db-settings-invite-code-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.db-settings-invite-code-row code {
+  font-size: var(--fs-md);
+  letter-spacing: 0.12em;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 8px);
+  background: var(--statcard-bg, transparent);
+  overflow-wrap: anywhere;
+}
+
 /* The action rows — the .db-sync-actions grammar (right-aligned, mirrored
    under RTL). */
 .db-settings-actions {

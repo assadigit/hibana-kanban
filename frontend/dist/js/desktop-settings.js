@@ -228,6 +228,15 @@
       tokenStatus: document.getElementById('db-settings-token-status'),
       tokenError: document.getElementById('db-settings-token-error'),
       account: document.getElementById('db-settings-account'),
+      // S267 M3 — the invite block (the web-parity rows in the Account section).
+      inviteEmail: document.getElementById('db-settings-invite-email'),
+      inviteSend: document.getElementById('db-settings-invite-send'),
+      inviteGenerate: document.getElementById('db-settings-invite-generate'),
+      inviteCodeRow: document.getElementById('db-settings-invite-code-row'),
+      inviteCode: document.getElementById('db-settings-invite-code'),
+      inviteCopy: document.getElementById('db-settings-invite-copy'),
+      inviteStatus: document.getElementById('db-settings-invite-status'),
+      inviteError: document.getElementById('db-settings-invite-error'),
       langError: document.getElementById('db-settings-lang-error'),
       langEn: document.getElementById('db-settings-lang-en'),
       langFa: document.getElementById('db-settings-lang-fa'),
@@ -608,6 +617,106 @@
         ev.preventDefault()
         if (els.tokenSave && !tokenBusy) els.tokenSave.click()
       }
+    })
+
+    // ---- SECTION 3's INVITE BLOCK (S267 M3 — the web parity): the email
+    //      sender + the code generator, both through hibanaFetch over the
+    //      existing bridge (any /api/ path passes — NO Go change). Every
+    //      label/status string rides the PIN'S OWN dictionaries (the keys
+    //      shipped with the web dicts); only the API's own honest error
+    //      text (body.detail/body.error) is painted raw. The clipboard
+    //      uses the WebView2 navigator.clipboard; the toast is the shim's
+    //      web toast (the app.js contract). ----
+    var inviteBusy = false
+    // Dictionary string with the EN fallback (the sheet's own STR pattern
+    // does not apply — these keys exist in the pin's dicts; the fallback
+    // covers a dictionary-load failure only).
+    function dstr(key, fallback) {
+      var v = window.hibanaI18n && typeof window.hibanaI18n.t === 'function' ? window.hibanaI18n.t(key) : ''
+      return v || fallback
+    }
+    function inviteSetStatus(msg) {
+      if (els.inviteStatus) { els.inviteStatus.textContent = msg || ''; els.inviteStatus.hidden = !msg }
+      if (msg && els.inviteError) els.inviteError.hidden = true
+    }
+    function inviteShowError(msg) {
+      if (els.inviteError) { els.inviteError.textContent = msg || ''; els.inviteError.hidden = !msg }
+      if (msg && els.inviteStatus) els.inviteStatus.hidden = true
+    }
+    function invitePaintCode(code) {
+      if (els.inviteCodeRow && els.inviteCode) {
+        els.inviteCode.textContent = code
+        els.inviteCodeRow.hidden = false
+      }
+    }
+    if (els.inviteEmail) els.inviteEmail.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault()
+        if (els.inviteSend && !inviteBusy) els.inviteSend.click()
+      }
+    })
+    if (els.inviteSend) els.inviteSend.addEventListener('click', function () {
+      var email = (els.inviteEmail && els.inviteEmail.value || '').trim()
+      if (!email) {
+        inviteShowError(dstr('settings.inviteEmailRequired', 'Enter an email first'))
+        return
+      }
+      if (inviteBusy) return
+      inviteBusy = true
+      inviteSetStatus('…')
+      window.hibanaFetch('/api/auth/invites/email', {
+        method: 'POST',
+        body: JSON.stringify({ email: email })
+      }).then(function (r) {
+        return r.json().then(function (b) { return { ok: r.ok, status: r.status, b: b } })
+      }).then(function (out) {
+        inviteBusy = false
+        if (out.ok && out.b && out.b.ok) {
+          if (els.inviteEmail) els.inviteEmail.value = ''
+          inviteSetStatus(dstr('settings.inviteSent', 'Invitation sent to') + ' ' + email)
+        } else {
+          var b = out.b || {}
+          inviteShowError(String(b.detail || b.error || dstr('settings.inviteFailed', 'Invite failed')))
+        }
+      }).catch(function () {
+        inviteBusy = false
+        inviteShowError(dstr('settings.inviteFailed', 'Invite failed'))
+      })
+    })
+    if (els.inviteGenerate) els.inviteGenerate.addEventListener('click', function () {
+      if (inviteBusy) return
+      inviteBusy = true
+      window.hibanaFetch('/api/auth/invites', { method: 'POST' }).then(function (r) {
+        return r.json().then(function (b) { return { ok: r.ok, b: b } })
+      }).then(function (out) {
+        inviteBusy = false
+        if (out.ok && out.b && out.b.code) {
+          invitePaintCode(out.b.code)
+          inviteSetStatus(dstr('settings.inviteCopied', 'Copied invite code') + ': ' + out.b.code)
+          if (window.hibana && typeof window.hibana.toast === 'function') {
+            window.hibana.toast(dstr('settings.inviteCopied', 'Copied invite code') + ': ' + out.b.code)
+          }
+        } else {
+          var b = out.b || {}
+          inviteShowError(String(b.detail || b.error || dstr('settings.inviteFailed', 'Invite creation failed')))
+        }
+      }).catch(function () {
+        inviteBusy = false
+        inviteShowError(dstr('settings.inviteFailed', 'Invite creation failed'))
+      })
+    })
+    if (els.inviteCopy) els.inviteCopy.addEventListener('click', function () {
+      var code = els.inviteCode ? String(els.inviteCode.textContent || '') : ''
+      if (!code) return
+      var done = function () {
+        inviteSetStatus(dstr('settings.inviteCopied', 'Copied invite code') + ': ' + code)
+        if (window.hibana && typeof window.hibana.toast === 'function') {
+          window.hibana.toast(dstr('settings.inviteCopied', 'Copied invite code') + ': ' + code)
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, done)
+      } else done()
     })
 
     // ---- SECTION 4's segmented controls ----

@@ -359,11 +359,37 @@
       </section>
 
       <!-- 3. ACCOUNT (the owner's third section): the identity from
-           AuthState, the sign-out delegation to the proven confirm. -->
+           AuthState, the sign-out delegation to the proven confirm.
+           S267 M3 — the INVITE block (web parity, the owner's standing
+           rule): an email input + Send invite, and Generate invite code
+           with a copy button. Rides hibanaFetch through the existing
+           bridge (any /api/ path passes — bindings.go:488-490, NO Go
+           change); every label rides the PIN'S OWN dictionary keys (they
+           shipped with the web dicts wholesale: settings.invites /
+           settings.sendInvite / settings.generateInvite /
+           settings.inviteSent / settings.inviteFailed /
+           settings.inviteEmailRequired / settings.inviteCopied +
+           auth.inviteCode); the one key the pin predates —
+           settings.copyCode — is inserted into BOTH dict copies by the
+           patch step below (drops out naturally at the next re-pin). -->
       <section class="db-settings-section">
         <h3 class="db-settings-heading" id="db-settings-account-heading">Account</h3>
         <p class="db-settings-account" id="db-settings-account"></p>
         <p class="small muted" id="db-settings-account-body">Your boards live safe on the Hibana cloud — sign in again any time.</p>
+        <div class="db-settings-invite">
+          <h4 class="db-settings-invite-heading" id="db-settings-invite-heading" data-i18n="settings.invites">Invites</h4>
+          <div class="db-settings-invite-email">
+            <input type="email" id="db-settings-invite-email" placeholder="friend@example.com" aria-label="Invite email" autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn ghost small" id="db-settings-invite-send" data-i18n="settings.sendInvite">Send invite</button>
+          </div>
+          <div class="db-settings-invite-code-row" id="db-settings-invite-code-row" hidden>
+            <code id="db-settings-invite-code"></code>
+            <button type="button" class="btn ghost small" id="db-settings-invite-copy" data-i18n="settings.copyCode">Copy code</button>
+          </div>
+          <button type="button" class="btn ghost small" id="db-settings-invite-generate" data-i18n="settings.generateInvite">Generate invite code</button>
+          <p class="small muted" id="db-settings-invite-status"></p>
+          <p id="db-settings-invite-error" class="error" role="alert" hidden></p>
+        </div>
         <div class="db-settings-actions">
           <button type="button" class="btn ghost small" id="db-settings-signout" data-i18n="nav.signout">Sign out</button>
         </div>

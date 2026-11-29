@@ -1261,11 +1261,37 @@ const HTML_SETTINGS_OPS = [
       </section>
 
       <!-- 3. ACCOUNT (the owner's third section): the identity from
-           AuthState, the sign-out delegation to the proven confirm. -->
+           AuthState, the sign-out delegation to the proven confirm.
+           S267 M3 — the INVITE block (web parity, the owner's standing
+           rule): an email input + Send invite, and Generate invite code
+           with a copy button. Rides hibanaFetch through the existing
+           bridge (any /api/ path passes — bindings.go:488-490, NO Go
+           change); every label rides the PIN'S OWN dictionary keys (they
+           shipped with the web dicts wholesale: settings.invites /
+           settings.sendInvite / settings.generateInvite /
+           settings.inviteSent / settings.inviteFailed /
+           settings.inviteEmailRequired / settings.inviteCopied +
+           auth.inviteCode); the one key the pin predates —
+           settings.copyCode — is inserted into BOTH dict copies by the
+           patch step below (drops out naturally at the next re-pin). -->
       <section class="db-settings-section">
         <h3 class="db-settings-heading" id="db-settings-account-heading">Account</h3>
         <p class="db-settings-account" id="db-settings-account"></p>
         <p class="small muted" id="db-settings-account-body">Your boards live safe on the Hibana cloud — sign in again any time.</p>
+        <div class="db-settings-invite">
+          <h4 class="db-settings-invite-heading" id="db-settings-invite-heading" data-i18n="settings.invites">Invites</h4>
+          <div class="db-settings-invite-email">
+            <input type="email" id="db-settings-invite-email" placeholder="friend@example.com" aria-label="Invite email" autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn ghost small" id="db-settings-invite-send" data-i18n="settings.sendInvite">Send invite</button>
+          </div>
+          <div class="db-settings-invite-code-row" id="db-settings-invite-code-row" hidden>
+            <code id="db-settings-invite-code"></code>
+            <button type="button" class="btn ghost small" id="db-settings-invite-copy" data-i18n="settings.copyCode">Copy code</button>
+          </div>
+          <button type="button" class="btn ghost small" id="db-settings-invite-generate" data-i18n="settings.generateInvite">Generate invite code</button>
+          <p class="small muted" id="db-settings-invite-status"></p>
+          <p id="db-settings-invite-error" class="error" role="alert" hidden></p>
+        </div>
         <div class="db-settings-actions">
           <button type="button" class="btn ghost small" id="db-settings-signout" data-i18n="nav.signout">Sign out</button>
         </div>
@@ -4747,6 +4773,15 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       tokenStatus: document.getElementById('db-settings-token-status'),
       tokenError: document.getElementById('db-settings-token-error'),
       account: document.getElementById('db-settings-account'),
+      // S267 M3 — the invite block (the web-parity rows in the Account section).
+      inviteEmail: document.getElementById('db-settings-invite-email'),
+      inviteSend: document.getElementById('db-settings-invite-send'),
+      inviteGenerate: document.getElementById('db-settings-invite-generate'),
+      inviteCodeRow: document.getElementById('db-settings-invite-code-row'),
+      inviteCode: document.getElementById('db-settings-invite-code'),
+      inviteCopy: document.getElementById('db-settings-invite-copy'),
+      inviteStatus: document.getElementById('db-settings-invite-status'),
+      inviteError: document.getElementById('db-settings-invite-error'),
       langError: document.getElementById('db-settings-lang-error'),
       langEn: document.getElementById('db-settings-lang-en'),
       langFa: document.getElementById('db-settings-lang-fa'),
@@ -5129,6 +5164,106 @@ const DESKTOP_SETTINGS_JS = `// desktop-settings.js — the settings page contro
       }
     })
 
+    // ---- SECTION 3's INVITE BLOCK (S267 M3 — the web parity): the email
+    //      sender + the code generator, both through hibanaFetch over the
+    //      existing bridge (any /api/ path passes — NO Go change). Every
+    //      label/status string rides the PIN'S OWN dictionaries (the keys
+    //      shipped with the web dicts); only the API's own honest error
+    //      text (body.detail/body.error) is painted raw. The clipboard
+    //      uses the WebView2 navigator.clipboard; the toast is the shim's
+    //      web toast (the app.js contract). ----
+    var inviteBusy = false
+    // Dictionary string with the EN fallback (the sheet's own STR pattern
+    // does not apply — these keys exist in the pin's dicts; the fallback
+    // covers a dictionary-load failure only).
+    function dstr(key, fallback) {
+      var v = window.hibanaI18n && typeof window.hibanaI18n.t === 'function' ? window.hibanaI18n.t(key) : ''
+      return v || fallback
+    }
+    function inviteSetStatus(msg) {
+      if (els.inviteStatus) { els.inviteStatus.textContent = msg || ''; els.inviteStatus.hidden = !msg }
+      if (msg && els.inviteError) els.inviteError.hidden = true
+    }
+    function inviteShowError(msg) {
+      if (els.inviteError) { els.inviteError.textContent = msg || ''; els.inviteError.hidden = !msg }
+      if (msg && els.inviteStatus) els.inviteStatus.hidden = true
+    }
+    function invitePaintCode(code) {
+      if (els.inviteCodeRow && els.inviteCode) {
+        els.inviteCode.textContent = code
+        els.inviteCodeRow.hidden = false
+      }
+    }
+    if (els.inviteEmail) els.inviteEmail.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault()
+        if (els.inviteSend && !inviteBusy) els.inviteSend.click()
+      }
+    })
+    if (els.inviteSend) els.inviteSend.addEventListener('click', function () {
+      var email = (els.inviteEmail && els.inviteEmail.value || '').trim()
+      if (!email) {
+        inviteShowError(dstr('settings.inviteEmailRequired', 'Enter an email first'))
+        return
+      }
+      if (inviteBusy) return
+      inviteBusy = true
+      inviteSetStatus('…')
+      window.hibanaFetch('/api/auth/invites/email', {
+        method: 'POST',
+        body: JSON.stringify({ email: email })
+      }).then(function (r) {
+        return r.json().then(function (b) { return { ok: r.ok, status: r.status, b: b } })
+      }).then(function (out) {
+        inviteBusy = false
+        if (out.ok && out.b && out.b.ok) {
+          if (els.inviteEmail) els.inviteEmail.value = ''
+          inviteSetStatus(dstr('settings.inviteSent', 'Invitation sent to') + ' ' + email)
+        } else {
+          var b = out.b || {}
+          inviteShowError(String(b.detail || b.error || dstr('settings.inviteFailed', 'Invite failed')))
+        }
+      }).catch(function () {
+        inviteBusy = false
+        inviteShowError(dstr('settings.inviteFailed', 'Invite failed'))
+      })
+    })
+    if (els.inviteGenerate) els.inviteGenerate.addEventListener('click', function () {
+      if (inviteBusy) return
+      inviteBusy = true
+      window.hibanaFetch('/api/auth/invites', { method: 'POST' }).then(function (r) {
+        return r.json().then(function (b) { return { ok: r.ok, b: b } })
+      }).then(function (out) {
+        inviteBusy = false
+        if (out.ok && out.b && out.b.code) {
+          invitePaintCode(out.b.code)
+          inviteSetStatus(dstr('settings.inviteCopied', 'Copied invite code') + ': ' + out.b.code)
+          if (window.hibana && typeof window.hibana.toast === 'function') {
+            window.hibana.toast(dstr('settings.inviteCopied', 'Copied invite code') + ': ' + out.b.code)
+          }
+        } else {
+          var b = out.b || {}
+          inviteShowError(String(b.detail || b.error || dstr('settings.inviteFailed', 'Invite creation failed')))
+        }
+      }).catch(function () {
+        inviteBusy = false
+        inviteShowError(dstr('settings.inviteFailed', 'Invite creation failed'))
+      })
+    })
+    if (els.inviteCopy) els.inviteCopy.addEventListener('click', function () {
+      var code = els.inviteCode ? String(els.inviteCode.textContent || '') : ''
+      if (!code) return
+      var done = function () {
+        inviteSetStatus(dstr('settings.inviteCopied', 'Copied invite code') + ': ' + code)
+        if (window.hibana && typeof window.hibana.toast === 'function') {
+          window.hibana.toast(dstr('settings.inviteCopied', 'Copied invite code') + ': ' + code)
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, done)
+      } else done()
+    })
+
     // ---- SECTION 4's segmented controls ----
     function currentLang() {
       var l = document.documentElement.getAttribute('data-desktop-lang')
@@ -5380,6 +5515,50 @@ const DESKTOP_SETTINGS_CSS = `/* desktop-settings.css — the settings page (v0.
   font-size: var(--fs-md);
   font-weight: var(--text-label-weight, 500);
   color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+/* S267 M3 — the INVITE block (the web parity): a compact group between the
+   identity line and Sign out. The heading rides the sheet's h4 grammar; the
+   email row mirrors the GitHub-access token row (input + inline ghost buttons);
+   the generated code row is a <code> chip + its copy button. */
+.db-settings-invite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-block: 0.65rem 0.2rem;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--line);
+}
+.db-settings-invite-heading {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--text-label-weight, 500);
+  color: var(--muted);
+}
+.db-settings-invite-email {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.db-settings-invite-email input {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+.db-settings-invite-code-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.db-settings-invite-code-row code {
+  font-size: var(--fs-md);
+  letter-spacing: 0.12em;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 8px);
+  background: var(--statcard-bg, transparent);
   overflow-wrap: anywhere;
 }
 
@@ -6758,6 +6937,28 @@ function main() {
   // Read every manifest file content-addressed from the pin.
   const blobs = {} // rel -> Buffer (verbatim copies)
   for (const rel of COPY_MANIFEST) blobs[rel] = gitShow(src, PIN_REF, rel)
+
+  // S267 M3 — the ONE dict key the pin predates: settings.copyCode. The web's
+  // invites-polish round (S267 M1) added it to the web dicts AFTER this island's
+  // pin (b930b8c7); the desktop invite block's copy button needs it. Inserted
+  // into BOTH dictionary COPIES here at generation time — the patch is part of
+  // this script (version-controlled + drift-detectable per guide §3.3.4, never
+  // a hand-edit of frontend/dist) and drops out naturally at the next island
+  // re-pin (the newer web ref carries the key verbatim).
+  const patchDictCopyCode = (buf, isFa) => {
+    const anchor = isFa
+      ? "'settings.inviteCopied': 'کد دعوت کپی شد',"
+      : "'settings.inviteCopied': 'Copied invite code',"
+    const key = isFa
+      ? "\n      'settings.copyCode': 'کپی کد',"
+      : "\n      'settings.copyCode': 'Copy code',"
+    const text = buf.toString('utf8')
+    if (text.includes("'settings.copyCode'")) return Buffer.from(text, 'utf8') // already at the pin (a future re-pin) — idempotent
+    if (!text.includes(anchor)) fail('the i18n dict copy is missing the settings.inviteCopied anchor — the pin drifted; re-record the S267 M3 patch')
+    return Buffer.from(text.replace(anchor, anchor + key), 'utf8')
+  }
+  blobs['js/i18n-en.js'] = patchDictCopyCode(blobs['js/i18n-en.js'], false)
+  blobs['js/i18n-fa.js'] = patchDictCopyCode(blobs['js/i18n-fa.js'], true)
   const boardHtmlRaw = gitShow(src, PIN_REF, 'board.html')
   const sprintHtmlRaw = gitShow(src, PIN_REF, 'sprint.html') // S235: the sprint timeline page joins the island
 

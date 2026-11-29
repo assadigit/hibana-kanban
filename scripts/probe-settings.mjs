@@ -126,6 +126,12 @@ const probe = {
   tasks: [
     { id: 't1', project_id: P1, title: 'Keep the fire alive', status: 'idea', priority: 'high', category_id: null, sprint_id: null, sort_order: 0, created_at: '2026-01-01T00:00:00.000Z', done_at: null, start_at: null, end_at: null, search_tags: '', updated_at: '2026-01-02T00:00:00.000Z', tags: [], shot_count: 0 },
   ],
+  // S267 M3 — the invite-block mock state: the generate endpoint always answers
+  // a code; the email endpoint's outcome flips per leg (the ok round + the honest
+  // Resend-unconfigured 503 the real endpoint answers when the key is missing).
+  inviteEmail: { mode: 'ok' },
+  inviteGenerateCalls: 0,
+  inviteEmailCalls: [],
   langOutcome: { ok: true, lang: 'fa' },
   langCalls: [],
   checkOutcome: { available: false, current: '0.1.16', latest: '0.1.16' },
@@ -284,7 +290,7 @@ const server = http.createServer((req, res) => {
     let raw = ''
     req.on('data', (c) => (raw += c))
     return req.on('end', () => {
-      const { p: rp } = JSON.parse(raw)
+      const { p: rp, method: rm } = JSON.parse(raw)
       if (!probe.authed) return send(200, 'application/json', JSON.stringify({ status: 401, body: '{"error":"unauthorized"}' }))
       if (rp === '/api/projects?sort=recent') {
         return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: JSON.stringify({ projects: probe.projects }) }))
@@ -294,6 +300,21 @@ const server = http.createServer((req, res) => {
         const found = probe.projects.find((x) => x.id === m[1])
         if (!found) return send(200, 'application/json', JSON.stringify({ status: 404, body: '{"error":"not_found"}' }))
         return send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: devboardPayload(found) }))
+      }
+      // S267 M3 — the invite endpoints (the settings sheet's invite block rides
+      // hibanaFetch through the same bridge boundary the Wails runtime occupies).
+      if (rp === '/api/auth/invites' && rm === 'POST') {
+        probe.inviteGenerateCalls++
+        return send(200, 'application/json', JSON.stringify({ status: 201, etag: null, body: JSON.stringify({ ok: true, code: 'probeinvite01' }) }))
+      }
+      if (rp === '/api/auth/invites/email' && rm === 'POST') {
+        let email = ''
+        try { email = (JSON.parse(JSON.parse(raw).body || '{}') || {}).email || '' } catch { email = '' }
+        probe.inviteEmailCalls.push(email)
+        if (probe.inviteEmail.mode === 'unconfigured') {
+          return send(200, 'application/json', JSON.stringify({ status: 503, etag: null, body: JSON.stringify({ error: 'email_not_configured', detail: 'Resend key or assets binding missing — set RESEND_KEY as a Worker secret' }) }))
+        }
+        return send(200, 'application/json', JSON.stringify({ status: 201, etag: null, body: JSON.stringify({ ok: true, sent_to: email, code: 'probeinvite02' }) }))
       }
       send(200, 'application/json', JSON.stringify({ status: 200, etag: null, body: '{}' }))
     })
@@ -430,6 +451,89 @@ async function main() {
     check('the theme segment carries the served active state (system)', sheet.themeSystemPressed === 'true' && sheet.themeLightPressed === 'false' && sheet.themeDarkPressed === 'false')
 
     await page.screenshot({ path: path.join(args.out, 'settings-sheet.png') })
+
+    // ---- 2b. S267 M3 — the INVITE block (the web parity in the Account
+    //      section): the labels ride the PIN'S OWN dictionaries + the ONE
+    //      patched key (settings.copyCode); the flows ride the mock bridge
+    //      at the exact Wails boundary. ----
+    const inviteBlock = await page.evaluate(() => {
+      const g = (id) => document.getElementById(id)
+      return {
+        heading: (g('db-settings-invite-heading') || {}).textContent || '',
+        sendLabel: (g('db-settings-invite-send') || {}).textContent || '',
+        generateLabel: (g('db-settings-invite-generate') || {}).textContent || '',
+        copyLabel: (g('db-settings-invite-copy') || {}).textContent || '',
+        codeRowHidden: (g('db-settings-invite-code-row') || {}).hidden,
+        emailPresent: !!g('db-settings-invite-email'),
+        inAccountSection: !!(g('db-settings-invite-heading') || {}).closest('.db-settings-section') && !!(g('db-settings-invite-heading') || {}).closest('.db-settings-section').querySelector('#db-settings-account-heading'),
+        beforeSignout: false,
+      }
+    })
+    // the block sits INSIDE the Account section (after the identity line, before Sign out)
+    {
+      const order = await page.evaluate(() => {
+        const sec = document.querySelector('#db-settings-account-heading').closest('.db-settings-section')
+        const kids = Array.from(sec.querySelectorAll('.db-settings-invite, .db-settings-actions'))
+        return kids.length === 2 && kids[0].classList.contains('db-settings-invite') && kids[1].classList.contains('db-settings-actions')
+      })
+      inviteBlock.beforeSignout = order
+    }
+    check('the invite block renders INSIDE the Account section, before Sign out', inviteBlock.inAccountSection && inviteBlock.beforeSignout)
+    check('the invite labels ride the pin\'s own dictionary keys (Invites / Send invite / Generate invite code)',
+      inviteBlock.heading === 'Invites' && inviteBlock.sendLabel === 'Send invite' && inviteBlock.generateLabel === 'Generate invite code',
+      JSON.stringify({ heading: inviteBlock.heading, send: inviteBlock.sendLabel, generate: inviteBlock.generateLabel }))
+    check('the copy button rides the PATCHED dictionary key (settings.copyCode — Copy code)', inviteBlock.copyLabel === 'Copy code', JSON.stringify(inviteBlock.copyLabel))
+    check('the generated-code row starts HIDDEN (nothing until a code exists)', inviteBlock.codeRowHidden === true)
+    check('the email input is present', inviteBlock.emailPresent)
+
+    // 2b-1. the empty-email guard paints the dictionary's own line
+    await page.click('#db-settings-invite-send')
+    await page.waitForFunction(() => {
+      const e = document.getElementById('db-settings-invite-error')
+      return e && !e.hidden && /Enter an email first/.test(e.textContent)
+    }, null, { timeout: 5000 })
+    check('the empty-email guard paints settings.inviteEmailRequired (the pin\'s own key)', true)
+
+    // 2b-2. the generate round: the bridge answers a code → the <code> chip +
+    //       the copy button reveal + the status line
+    await page.click('#db-settings-invite-generate')
+    await page.waitForFunction(() => {
+      const row = document.getElementById('db-settings-invite-code-row')
+      const code = document.getElementById('db-settings-invite-code')
+      return row && !row.hidden && code && code.textContent === 'probeinvite01'
+    }, null, { timeout: 5000 })
+    check('Generate invite code → the mock bridge answers a code + the <code> chip reveals', true)
+    check('the mocked POST /api/auth/invites crossed the bridge once', probe.inviteGenerateCalls === 1, 'calls=' + probe.inviteGenerateCalls)
+    // the copy round: the status line paints the copied line (the WebView
+    // clipboard path is exercised; the probe asserts the paint, not the OS)
+    await page.click('#db-settings-invite-copy')
+    await page.waitForFunction(() => /Copied invite code/.test((document.getElementById('db-settings-invite-status') || {}).textContent || ''), null, { timeout: 5000 })
+    check('the copy button paints the inviteCopied status (the pin\'s own key)', true)
+
+    // 2b-3. the email round: the ok path paints the sent-to line
+    await page.fill('#db-settings-invite-email', 'friend@example.com')
+    await page.click('#db-settings-invite-send')
+    await page.waitForFunction(() => {
+      const s = document.getElementById('db-settings-invite-status')
+      const e = document.getElementById('db-settings-invite-error')
+      return s && !s.hidden && /Invitation sent to friend@example.com/.test(s.textContent) && (!e || e.hidden)
+    }, null, { timeout: 5000 })
+    check('Send invite → the mock\'s {ok:true} paints "Invitation sent to friend@example.com"', true)
+    check('the email crossed the bridge with the typed address', probe.inviteEmailCalls.length === 1 && probe.inviteEmailCalls[0] === 'friend@example.com', JSON.stringify(probe.inviteEmailCalls))
+    check('the email field CLEARS after the send', (await page.inputValue('#db-settings-invite-email')) === '')
+
+    // 2b-4. the email ERROR path: the honest 503 (the Resend-unconfigured shape)
+    //       paints the endpoint's own detail — never a silent nothing
+    probe.inviteEmail = { mode: 'unconfigured' }
+    await page.fill('#db-settings-invite-email', 'friend@example.com')
+    await page.click('#db-settings-invite-send')
+    await page.waitForFunction(() => {
+      const e = document.getElementById('db-settings-invite-error')
+      return e && !e.hidden && /Resend key or assets binding missing/.test(e.textContent)
+    }, null, { timeout: 5000 })
+    check('the 503 error path paints the endpoint\'s own honest detail (body.detail)', true)
+    probe.inviteEmail = { mode: 'ok' }
+    await page.screenshot({ path: path.join(args.out, 'settings-invite.png') })
 
     // ---- 3. the manual Check-for-updates verdicts ----
     // 3a. none → "You're on the latest version."
@@ -837,6 +941,12 @@ async function main() {
         tokenRemove: (g('db-settings-token-clear-label') || {}).textContent || '',
         tokenStatus: (g('db-settings-token-status') || {}).textContent || '',
         tokenPlaceholder: (g('db-settings-token-input') || {}).getAttribute('placeholder') || '',
+        // S267 M3 — the invite block's FA labels (the pin's own keys + the patched
+        // settings.copyCode — the FA mirror of the EN leg).
+        inviteHeading: (g('db-settings-invite-heading') || {}).textContent || '',
+        inviteSend: (g('db-settings-invite-send') || {}).textContent || '',
+        inviteGenerate: (g('db-settings-invite-generate') || {}).textContent || '',
+        inviteCopy: (g('db-settings-invite-copy') || {}).textContent || '',
         dir: document.documentElement.getAttribute('dir'),
         darkActive: (g('db-settings-theme-claude-dark') || {}).getAttribute('aria-pressed'),
         faActive: (g('db-settings-lang-fa') || {}).getAttribute('aria-pressed'),
@@ -853,6 +963,9 @@ async function main() {
       faSheet.tokenLabel === 'دسترسی گیت‌هاب' && faSheet.tokenTest === 'تست' && faSheet.tokenSave === 'ذخیره' && faSheet.tokenRemove === 'حذف' && faSheet.tokenPlaceholder === 'ghp_… (اختیاری)',
       JSON.stringify({ label: faSheet.tokenLabel, test: faSheet.tokenTest, save: faSheet.tokenSave, remove: faSheet.tokenRemove, placeholder: faSheet.tokenPlaceholder }))
     check('the FA GitHub-access row paints the no-token honesty line', faSheet.tokenStatus === 'توکنی ذخیره نشده — دسترسی ناشناس به گیت‌هاب (برای مخازن عمومی کافی است).', JSON.stringify(faSheet.tokenStatus))
+    check('the FA invite block: the labels ride the pin\'s keys + the patched copyCode (دعوت‌ها / ارسال دعوت / تولید کد دعوت / کپی کد)',
+      faSheet.inviteHeading === 'دعوت‌ها' && faSheet.inviteSend === 'ارسال دعوت' && faSheet.inviteGenerate === 'تولید کد دعوت' && faSheet.inviteCopy === 'کپی کد',
+      JSON.stringify({ heading: faSheet.inviteHeading, send: faSheet.inviteSend, generate: faSheet.inviteGenerate, copy: faSheet.inviteCopy }))
 
     // The v0.1.19 test-connection round's FA twin: the anonymous verdict
     // paints its FA line through the same STR pair the EN round rode.

@@ -609,3 +609,49 @@ probe's own empty-state + FA/RTL + dark legs included).
 
 **The release:** this push rides the autorelease lane (lockstep bump + the
 windows runner's build + publish: installer + portable + checksums.txt).
+
+## Session S268-desktop — the desktop half of the S267 invites round (M3: the invite block in the settings sheet) (2026-11-29)
+
+**The round:** the desktop parity for the web's S267 M1 (the invite polish) —
+the owner's standing rule: every web change carries to the desktop. The web's
+M2 (the evergreen AI catalog) is island-NEUTRAL (no AI surface on the island;
+proven byte-exact below), so the desktop change is exactly the invite block.
+
+**The block:** an "Invites" group inside the settings sheet's Account section
+(after the identity line, before Sign out): an email input + Send invite →
+hibanaFetch POST /api/auth/invites/email (ok → the "Invitation sent to X"
+line; error → the endpoint's own honest body.detail, incl. the
+Resend-unconfigured 503), and Generate invite code → POST /api/auth/invites →
+the <code> chip + a Copy code button + the copied status line. NO Go change
+(the bridge already allow-lists any /api/ path — bindings.go:488-490);
+hibanaFetch is the sheet's existing transport. Every label rides the pin's own
+dictionary keys (settings.invites/sendInvite/generateInvite/inviteSent/
+inviteFailed/inviteEmailRequired/inviteCopied — they shipped with the web
+dicts); the ONE key the pin predates (settings.copyCode — the web's M1 added
+it after pin b930b8c7) is inserted into BOTH dict COPIES by a generation-time
+patch in sync-island.mjs (version-controlled + drift-detectable per guide
+§3.3.4; drops out at the next re-pin).
+
+**The proofs:** sync-island regenerated clean (every seam count + marker gate
+held); the ISLAND-NEUTRALITY proof for the web's M1/M2 — the OLD sync script
+run against the web HEAD (M1+M2 landed) produced byte-identical output to the
+committed pre-M3 checksums (NONE differing, the spec's "--check proves it
+byte-exact"); the M3 regeneration is deterministic (two runs identical); ALL
+14 PROBES GREEN on the real island bytes incl. the NEW settings-probe invite
+leg (121 checks: the block inside Account before Sign out, the dictionary
+labels EN, the patched copyCode label, the hidden-until-generated code row,
+the empty-email guard, the generate round through the mock bridge at the
+exact Wails boundary, the copy status, the email ok path + the field clear,
+the 503 error path, the FA/RTL mirror with the FA labels); go vet green on
+linux AND GOOS=windows; go test ./internal/... green (no Go change).
+
+**The release:** this push rides the autorelease lane (the lockstep bump +
+the Windows runner's build + publish: installer + portable + checksums.txt).
+The island pin stays b930b8c7 @ web v0.4.1.53 — NO island move (the invite
+block is desktop-owned; the web-ref.json twins stay together).
+
+**Honest limit:** this Linux sandbox cannot boot the Windows Wails app (the
+documented DT-2 limit) — the invite flow is proven at the browser-level
+Wails boundary (the mock bridge) + the real endpoint itself was proven live
+on the web side this same session (a real invite email accepted by Resend,
+201 + email_log, to the owner's own address).
