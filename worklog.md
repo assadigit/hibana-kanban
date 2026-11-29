@@ -555,3 +555,57 @@ clean; `sync-island.mjs --check` OK.
 **The release:** pushed 24d6506 → the autorelease lane cut v0.1.54-desktop
 (lockstep bump + the windows runner's build + publish: installer + portable +
 checksums.txt; the 5 lockstep files @ 0.1.54).
+
+## Session S265 — the empty-group viewport-stability re-pin (2026-11-29)
+
+**The round:** the desktop half of the web's S265 (hibana-source @ b930b8c7,
+web v0.4.1.53 — the owner's board report: on a board where ONE lane holds
+many items, the per-lane empty-state groups — "No plans yet" + their
+lane-accent Add task buttons — sank below the fold and the position moved
+with the item count). The web root cause: `.db-cols` shares one row height
+(`align-items: stretch`, the S210 drop-zone design) so ONE long lane grows
+every sibling, and §5's centered empty-group placement rode the STRETCHED
+height. The web fix (devboard.css §5.1): the board-shell lanes PIN the group
+— `position: absolute` at a fixed viewport-scaled offset under the lane head
+(`clamp(0.75rem, 8vh, 3rem)`), identical on every lane and stable at ANY item
+count; a `:has(> .pd-empty)` min-block-size 22rem floor keeps an all-empty
+board's lane body tall enough to carry the pinned group; the embedded
+project-page board + the focus sheet keep the centered grammar. The web
+half's own ladder: vitest 1003/1003 + cache-bust + css-bundles + bundle-size
++ precache + i18n + escape-lint + workers smoke + e2e 518/518 as-run (the
+s247 same-instant test re-pinned to the overdue grammar per its own
+documented deadline; the sprint-doc modal's one full-run failure = the known
+S196 load flake, 4/5 isolated passes). The version ladder: 0.1.54 → this
+round's autorelease step.
+
+**The pin bump (the double-lock):** PIN_REF ea549418 → b930b8c7;
+PIN_PACKAGE_VERSION 0.4.1.52 → 0.4.1.53; desktop.yml's WEB_REF/WEB_VERSION
+twins moved together. The version-ladder note: the island rode v0.4.1.52
+bytes from 0.1.54 through 0.1.55 (docs-only rounds); this round's release
+carries the fixed board.
+
+**The ONLY drifted bytes are CSS:** board-bundle.css regenerated at ?v=3
+(devboard.css v48 inside, part 16 of 19 — §5.1's rules) + the index.html +
+sprint.html tag pins (?v=2 → ?v=3) + desktop-settings.js's PIN_PACKAGE_VERSION
+line + web-ref.json. Every devboard.js/board-page.js byte is UNTOUCHED — the
+seam counts hold at 7+2/3/0, SEAM_PATCHES untouched, every marker gate held
+(the devboard/claude-dark/polish-batch/quicknotes markers + the S237/S238
+weight gates read inside the bundle and all still match), the rtl-LAST
+tail-check held. The one verifyDist needle re-recorded: the ONE stylesheet
+link must read /css/board-bundle.css?v=3. The CSS_SHEETS manifest note
+re-recorded (?v=3, devboard(v48)).
+
+**The fix proven LIVE on the re-pinned island (this session's own harness):**
+the island served through the mock-bridge repro (10 done tasks @1900×1015,
+the owner's exact scenario): every empty group pinned IDENTICALLY at the
+same offset under its lane head (same-position true), every "Add task"
+button fully in view, the 10-card lane intact — and the served stylesheet is
+the island's own /css/board-bundle.css?v=3.
+
+**The probes:** ALL 14 GREEN on the real island bytes (login, logout,
+newproject, refresh, settings, soundfx, update, sprint, labels,
+completefacts, sprintdeadline, focus, view, uiredesign — the uiredesign
+probe's own empty-state + FA/RTL + dark legs included).
+
+**The release:** this push rides the autorelease lane (lockstep bump + the
+windows runner's build + publish: installer + portable + checksums.txt).

@@ -225,8 +225,19 @@ import { fileURLToPath } from 'node:url'
 // tag handlers ride the api() choke point, so SEAM_PATCHES is untouched and
 // the counts hold at 7+2/3/0; a new verifyDist needle pins the fix (exactly 2
 // stTask = findTask merges). The version ladder: 0.1.53 → 0.1.54.
-const PIN_REF = 'ea549418'
-const PIN_PACKAGE_VERSION = '0.4.1.52'
+// S265 (the empty group's viewport stability, the owner's board report): the
+// pin moved to b930b8c7 (web v0.4.1.53) — the board-shell lanes now PIN the
+// per-lane empty-state group (devboard.css §5.1: position absolute at a fixed
+// viewport-scaled offset under the lane head, a :has(> .pd-empty) 22rem floor
+// on the all-empty lane body) so "No plans yet" + the lane-accent Add task
+// never sink below the fold when ONE sibling lane holds many items (the
+// centered placement rode the stretched lane height and drifted with the
+// item count). The ONLY drifted bytes are CSS: board-bundle.css regenerated at
+// ?v=3 (devboard.css v48 inside, part 16 of 19) — every marker gate held, the
+// rtl-LAST tail-check held, ZERO seam drift (no JS touched, the counts hold
+// at 7+2/3/0). The version ladder rides the autorelease to the next step.
+const PIN_REF = 'b930b8c7'
+const PIN_PACKAGE_VERSION = '0.4.1.53'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -248,7 +259,9 @@ const CSS_SHEETS = [
   // last PART (verifyDist asserts the bundle's tail IS rtl.css's content).
   // S258: regenerated at ?v=2 — devboard.css v47 inside carries FE-9's
   // .sp-filter-strip + FE-18's .db-move-submenu additions.
-  'css/board-bundle.css',   // ?v=2 — contains variables→base→layout→dashboard→dashboard-todo→components→canvas→quicknotes→to-do-list→polish-ui→calendar→notifications→polish-batch→project-header→devboard(v47)→misc→themes→claude-dark-theme(v32)→rtl LAST
+  // S265: regenerated at ?v=3 — devboard.css v48 inside carries §5.1's
+  // empty-group viewport pin (the owner's board report fix).
+  'css/board-bundle.css',   // ?v=3 — contains variables→base→layout→dashboard→dashboard-todo→components→canvas→quicknotes→to-do-list→polish-ui→calendar→notifications→polish-batch→project-header→devboard(v48)→misc→themes→claude-dark-theme(v32)→rtl LAST
 ]
 
 // Font CSS + every woff2 those files reference, so @font-face URLs resolve inside the
@@ -6538,7 +6551,7 @@ function verifyDist(outDir, fileMap, src) {
     if (!focusCore.includes('escPeel')) problems.push('js/focus-core.js: the S238 escPeel decision is missing')
     if (!indexHtml.includes('/js/focus-core.js?v=2')) problems.push('index.html: the focus-core.js tag must read ?v=2 (the S238 bump)')
     if (!indexHtml.includes('/js/board-page.js?v=38')) problems.push('index.html: the board-page.js tag must read ?v=38 (the S258 UI/UX-polish round — the FE-6 traps + the FE-18 Move-to + the FE-11 bulk ride)')
-    if (!indexHtml.includes('/css/board-bundle.css?v=2')) problems.push('index.html: the ONE stylesheet link must read /css/board-bundle.css?v=2 (the S258 regeneration — devboard.css v47 rides INSIDE it, part 16 of 19)')
+    if (!indexHtml.includes('/css/board-bundle.css?v=3')) problems.push('index.html: the ONE stylesheet link must read /css/board-bundle.css?v=3 (the S265 regeneration — devboard.css v48 rides INSIDE it, part 16 of 19)')
     // S248 (the Sprint/Deadline/Dependency island round): the feature's own
     // carriers + the new manifest entries are pinned here — a drifted pin would
     // silently ship a pre-feature island, so every marker must be present.
