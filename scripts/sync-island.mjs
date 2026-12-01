@@ -236,8 +236,8 @@ import { fileURLToPath } from 'node:url'
 // ?v=3 (devboard.css v48 inside, part 16 of 19) — every marker gate held, the
 // rtl-LAST tail-check held, ZERO seam drift (no JS touched, the counts hold
 // at 7+2/3/0). The version ladder rides the autorelease to the next step.
-const PIN_REF = '5a10b036'
-const PIN_PACKAGE_VERSION = '0.4.1.57'
+const PIN_REF = '47e70cf2'
+const PIN_PACKAGE_VERSION = '0.4.1.63'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -303,9 +303,9 @@ const JS_FILES = [
   'js/due-control.js',     // v1 (S248 re-pin @ 7f314e9, S244 NEW) — the shared Gregorian/Jalali date control (window.HibanaDueControl.create: the segmented calendar selector, the six §11.3 presets, the Add time toggle, ISO-8601 UTC value). NEW to the island manifest this round — board.html + sprint.html @ the pin carry its own <script> tag (kept verbatim). ZERO fetch: pure UI, mounted by devboard.js's modal + the sprint panels.
   'js/emoji-picker.js',    // v4 (S248 re-pin @ 7f314e9, S243 NEW) — the sprint emoji picker (the §4.2 identity token). NEW to the island manifest this round — board.html + sprint.html @ the pin carry its own <script> tag (kept verbatim). ZERO fetch.
   'js/sprint-page.js',     // v31 (S258 re-pin @ 2f3aac14) — the /sprint.html page; the S235 embed + the S243 sprint management surface (the lifecycle-grouped overview, the settings panel, the conflict/finish modals — all through window.HibanaBoard, ZERO direct fetch). NO seam patches needed: sprint-page.js uses window.HibanaBoard (devboard.js) for ALL data access — ZERO direct fetch() calls (verified: grep "fetch(" public/js/sprint-page.js returns nothing). S258: FE-9 the strategy focus-filter explainer strip (renderFilterStrip + the #sp-filter-strip Clear), FE-17 the sidebar fold/draft/focus survival across re-renders, FE-6 the strategy modal's trap
-  'js/i18n-en.js',         // v112 (S258 re-pin @ 2f3aac14) — the EN dictionary (loaded before i18n.js; defer order) + the sync.* labels + the UI-redesign keys + db.view.* (S238) + the S242-S247 feature keys (the sprint dropdown/quick-create, the deadline engine + presets + thresholds, the extension flows, the deps section + badges) + S258's st.filteredBy/st.filterReset + db.moveTo/db.movedTo (FE-9 + FE-18)
-  'js/i18n.js',            // v165 (S258 re-pin @ 2f3aac14) — the i18n layer; kept VERBATIM; its lazy injector literal reads /js/i18n-fa.js?v=106 (S258 bumped the dictionary; see KNOWN-REMAINS below)
-  'js/i18n-fa.js',         // v106 (S258 re-pin @ 2f3aac14) — the LAZY FA dictionary (i18n.js:49-60) + the sync.* FA labels + the UI-redesign FA keys + db.view.* FA (S238) + the S242-S247 feature keys + the st.* strategies keys + S258's st.filteredBy/st.filterReset + db.moveTo/db.movedTo (written Persian, parity 1711=1711)
+  'js/i18n-en.js',         // v118 (MCP v2 Phase 4 re-pin @ 47e70cf2) — the EN dictionary (loaded before i18n.js; defer order) + the sync.* labels + the UI-redesign keys + db.view.* (S238) + the S242-S247 feature keys + S258's st.filteredBy/st.filterReset + db.moveTo/db.movedTo (FE-9 + FE-18) + the evergreen ai.* registry keys + the invites copyCode + the v1 MCP approval-inbox mcp.* keys + the MCP v2 Phase-4 keys (the verb-matrix editor: fWhat/vRead/vWrite/vSoft/vHard/hintSoft/hintHard/protectedTitle/protectedBody/amberWarn + the summary fragments + areaSticky/areaTags/presetNothing; the Activity timeline: the fWho/fToken/fArea/fKind/fResult/fDate chips + calGregorian/calShamsi + kind*/res_* + the undo sheet's undo* family)
+  'js/i18n.js',            // v171 (MCP v2 Phase 4 re-pin @ 47e70cf2) — the i18n layer; kept VERBATIM; its lazy injector literal reads /js/i18n-fa.js?v=112 (the round's post-bump edits re-bumped the dictionary carriers; see KNOWN-REMAINS below)
+  'js/i18n-fa.js',         // v112 (MCP v2 Phase 4 re-pin @ 47e70cf2) — the LAZY FA dictionary (i18n.js:49-60) + the sync.* FA labels + the UI-redesign FA keys + db.view.* FA (S238) + the S242-S247 feature keys + the st.* strategies keys + S258's st.filteredBy/st.filterReset + db.moveTo/db.movedTo + the evergreen/invites/v1-MCP FA keys + the MCP v2 Phase-4 FA keys (the verb-matrix + Activity + undo families, written Persian, parity 1904=1904)
   'js/image-resize.js',    // v1 — the LAZY ≤1600px WebP prepare pass (devboard.js:307-319)
   'vendor/jalaali.min.js', // Jalali dates for FA (devboard.js calOf)
 ]
@@ -6737,8 +6737,8 @@ function verifyDist(outDir, fileMap, src) {
     if (!indexHtml.includes('/js/devboard.js?v=41')) problems.push('index.html: the devboard.js tag must read ?v=41 (the S260 round — the S259 finding\'s tag-merge fix)')
     if (!indexHtml.includes('/js/due-control.js?v=3')) problems.push('index.html: the due-control.js tag must read ?v=3 (the S256/FE-13 esc-twin bump)')
     if (!indexHtml.includes('/js/emoji-picker.js?v=4')) problems.push('index.html: the emoji-picker.js tag must read ?v=4 (the S243 emoji identity — S248 manifest entry)')
-    if (!indexHtml.includes('/js/i18n-en.js?v=116')) problems.push('index.html: the i18n-en.js tag must read ?v=116 (the MCP Phase 4 re-pin — the approval-inbox keys ride the evergreen v115 round)')
-    if (!indexHtml.includes('/js/i18n.js?v=169')) problems.push('index.html: the i18n.js tag must read ?v=169 (the i18n-fa v110 injector carrier)')
+    if (!indexHtml.includes('/js/i18n-en.js?v=118')) problems.push('index.html: the i18n-en.js tag must read ?v=118 (the MCP v2 Phase 4 re-pin — the verb-matrix editor + Activity timeline keys ride the re-bumped carriers)')
+    if (!indexHtml.includes('/js/i18n.js?v=171')) problems.push('index.html: the i18n.js tag must read ?v=171 (the i18n-fa v112 injector carrier)')
     // S256: claude-dark-theme.css?v=32 rides INSIDE board-bundle (part 18 of 19); the tag is gone — the S247b contrast block is pinned from the bundle's bytes below
     const dueCtl = readDistText(outDir, 'js/due-control.js')
     if (!dueCtl.includes('window.HibanaDueControl')) problems.push('js/due-control.js: the HibanaDueControl API is missing (the S244 shared date control)')

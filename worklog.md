@@ -655,3 +655,46 @@ documented DT-2 limit) — the invite flow is proven at the browser-level
 Wails boundary (the mock bridge) + the real endpoint itself was proven live
 on the web side this same session (a real invite email accepted by Resend,
 201 + email_log, to the owner's own address).
+
+## Session S276-desktop — the MCP v2 Phase-4 i18n trio re-pin (2026-12-01)
+
+**The round:** the desktop half of the web's S276 (MCP v2 Phase 4, the WEB UI
+— HIBANA-MCP-TOKENS-SPEC §13): the owner's standing rule — every web change
+carries to the desktop. Per RECON §12.3 the v2 surface needs NO desktop-owned
+panel (AI Access lives in the web's unpinned settings.html; the island pins
+board-surface files + the i18n trio verbatim) — what the desktop needs from
+Phase 4 is exactly this re-pin: the trio carrying the new v2 keys.
+
+**The re-pin:** PIN_REF/PIN_PACKAGE_VERSION 5a10b036/0.4.1.57 →
+47e70cf2/0.4.1.63. The only drifted pinned bytes are the trio itself — the
+MCP v2 Phase-4 i18n keys (the verb-matrix editor: fWhat + the vRead/vWrite/
+vSoft/vHard column labels + hintSoft/hintHard + the V9 protectedTitle/
+protectedBody card copy + amberWarn/amberWarnShort + the live-sentence
+fragments sumPrefix/sumRead/sumWrite/sumSoft/sumHard/sumStatus/sumSoftRec/
+sumNone/sumCantStatus + areaSticky/areaTags + presetNothing; the Activity
+timeline: the fWho/fWhoAgents/fWhoYou + fToken/fArea/fKind/fResult/fDate/
+fFrom/fTo/fClear filter labels + calGregorian/calShamsi + the kind* + res_*
+families + actMore/actLoading + badgeAgent/actYou/actWeb/actDesktop; the
+undo sheet: undoTitle/undoBefore/undoAfter/undoNoBefore/undoNoAfter/
+undoNoDiff/undoConflictTitle/forceNote/forceRestore/restore/undoConflictHint/
+undoProvHard/undoProvSoft/undoRestored/undoConflict/undoGone + the undoState
+labels — EN 1904 = FA 1904, parity machine-checked on the web side) riding
+the re-bumped carriers i18n-en v118 / i18n.js v171 (the lazy i18n-fa v112
+injector). The board.html/sprint.html tag pins moved with them (the only
+other drifted lines); every JS seam byte (devboard/board-page/chip-render/
+due-control/focus-core) UNTOUCHED — the seam counts hold, every op anchor
+held, zero op re-records needed. The verifyDist needles re-recorded for
+i18n-en ?v=118 + i18n.js ?v=171; the COPY_MANIFEST trio comments carry the
+v2 key story; web-ref.json + the settings sheet's PIN_PACKAGE_VERSION follow
+the pin (both generated).
+
+**The proofs:** sync-island round-1 clean at the new ref (all 59 files
+regenerated); --check OK (58 files byte-identical, idempotent — run twice);
+node --check on the script green. The MCP FEATURE itself still needs no
+island surface (RECON §12.3 records the reading; the desktop's agent writes
+keep arriving through the board-sync ETag contract and journal as
+"You (desktop)" via the UA fallback — Phase 6 adds the explicit
+X-Hibana-Client header). Not run this session: the Windows Wails build (the
+sandbox is Linux-only — the autorelease lane builds it on push) and the
+probe family (the trio carries no new desktop-owned bytes; the re-pin is
+key-additive only).
