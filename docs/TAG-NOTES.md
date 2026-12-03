@@ -1,7 +1,7 @@
-Desktop 0.1.59 — auto-release: every update to main ships a release.
+Desktop 0.1.60 — auto-release: every update to main ships a release.
 
-Changes since v0.1.58-desktop:
+Changes since v0.1.59-desktop:
 
-- chore(island): the MCP v2 Phase-4 trio re-pin — the island moves to web 47e70cf2 @ v0.4.1.63 (PIN_REF/PIN_PACKAGE_VERSION bumped): the pinned i18n trio now carries the v2 Phase-4 keys WHOLESALE (the verb-matrix editor labels + the V9 Protected-areas card copy + the amber hard-delete warnings + the live-sentence fragments + areaSticky/areaTags/presetNothing; the Activity timeline's who/token/area/kind/result/date filter labels + the dual-calendar calGregorian/calShamsi + the kind*/res_* families; the undo sheet's before/after/conflict/force/provenance families — EN 1904 = FA 1904), the carrier tags move to i18n-en v118 / i18n v171 (the lazy i18n-fa v112 injector) with the verifyDist needles + COPY_MANIFEST comments re-recorded, web-ref.json + the settings sheet's PIN_PACKAGE_VERSION follow the pin, all 58 checksums re-recorded. ZERO JS seam bytes drifted (devboard/board-page/chip-render untouched — the seam counts hold, no op re-records); the only non-trio bytes are the board/sprint tag pins + the regenerated board-bundle. The MCP v2 FEATURE needs no island surface by design (RECON §12.3): AI Access stays the web's unpinned settings.html and desktop writes journal as 'You (desktop)' through the existing board sync — Phase 6 adds the X-Hibana-Client header. --check green: 58 files byte-identical, idempotent.
+- fix(ci): the WEB_REF twin follows the sealed pin - b930b8c7/0.4.1.53 -> 47e70cf2/0.4.1.63 (the 16a864e S250-close precedent)
 
-Embedded web island: hibana-source b930b8c7 (v0.4.1.53). Sign in with your hibana.ir account; once you sign in, the kanban loads, and a live session boots straight to the board. See checksums.txt.
+Embedded web island: hibana-source 47e70cf2 (v0.4.1.63). Sign in with your hibana.ir account; once you sign in, the kanban loads, and a live session boots straight to the board. See checksums.txt.
