@@ -236,8 +236,30 @@ import { fileURLToPath } from 'node:url'
 // ?v=3 (devboard.css v48 inside, part 16 of 19) — every marker gate held, the
 // rtl-LAST tail-check held, ZERO seam drift (no JS touched, the counts hold
 // at 7+2/3/0). The version ladder rides the autorelease to the next step.
-const PIN_REF = '47e70cf2'
-const PIN_PACKAGE_VERSION = '0.4.1.63'
+// S276 (the MCP v2 Phase-4 trio re-pin): the pin moved to 47e70cf2 (web
+// v0.4.1.63) — the trio carried the v2 Phase-4 keys wholesale (the verb-matrix
+// editor + the Activity timeline + the undo sheet families, EN 1904 = FA 1904)
+// on the re-bumped carriers i18n-en v118 / i18n v171 (the lazy i18n-fa v112
+// injector); every JS seam byte held.
+// S278 (the MCP v2 Phase-6 CLOSE ritual): the pin moved to 53315f85 (web
+// v0.4.1.65 — the Phase-5 close: the mcp-settings actSeq guard + sw v472 +
+// the zip ritual). A KEY-ADDITIVE-ZERO re-pin by the mechanical proof: the
+// web commits since 47e70cf2 touched public/js/mcp-settings.js,
+// public/settings.html and public/sw.js ONLY — none of them island-pinned
+// bytes (RECON §12.3: AI Access lives in the web's unpinned settings page),
+// so the sync at the tip must regenerate the island BYTE-IDENTICAL — the
+// checksums stay the 58-file S276 set, the carriers stay v118/v171/v112, and
+// the formal proof is the ritual itself (the sync round + --check +
+// island.checksums.json unchanged in git). The twins move together: PIN_REF/
+// PIN_PACKAGE_VERSION here, WEB_REF/WEB_VERSION in desktop.yml (DT-1),
+// web-ref.json + the settings sheet's PIN_PACKAGE_VERSION (both generated).
+// The round's desktop-owned half: the X-Hibana-Client: desktop header lands
+// in internal/api/client.go's do() builder (the §12.2 explicit attribution —
+// the UA fallback stays as the belt) + TestXHibanaClientHeader; the
+// hard-delete-never-arrives probe pair lands (TestPullAgentHardDeleteLosesRow
+// + scripts/probe-harddelete.mjs — REPORT.md's Ali's steps (v2) step 2).
+const PIN_REF = '53315f85'
+const PIN_PACKAGE_VERSION = '0.4.1.65'
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 

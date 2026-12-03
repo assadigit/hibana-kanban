@@ -698,3 +698,73 @@ X-Hibana-Client header). Not run this session: the Windows Wails build (the
 sandbox is Linux-only — the autorelease lane builds it on push) and the
 probe family (the trio carries no new desktop-owned bytes; the re-pin is
 key-additive only).
+
+## Session S278-desktop — MCP v2 Phase 6: desktop sync + the close ritual (2026-12-03)
+
+**The round:** the desktop half of the web's Phase 6 (S278 — "Desktop sync +
+docs + deploy + final ritual"), exactly the three-item checklist the REPORT's
+v2 deviations note reserved for this lane: the explicit X-Hibana-Client
+header, the hard-delete-never-arrives probe, and the i18n-trio re-pin ritual
+at close.
+
+**1. The explicit attribution (§12.2):** `X-Hibana-Client: desktop` now rides
+EVERY round-trip internal/api/client.go's do() builder dispatches — the one
+builder the bridge (Request/RequestFresh), the engine, and every island fetch
+ride, so the journaling POSTs arrive explicitly attributed. Until now the
+journal's "You (desktop)" rows rode the Go-http-client UA fallback
+(userActorFromSignals, services/mcp/journal.ts:161 — the header wins, the UA
+stays as the belt for already-deployed builds). TestXHibanaClientHeader pins
+the header on the login POST, the engine's conditional GET, the island's
+fresh GET, and the bridge's write alike; go vet + the full go test
+./internal/... ladder green.
+
+**2. The hard-delete-never-arrives probe pair (the Phase-6 checklist item,
+Ali's steps (v2) step 2's automated half):**
+- Engine lane — TestPullAgentHardDeleteLosesRow (internal/sync): an agent's
+  V8 hard delete NEVER arrives as an event; the only signal is the next
+  conditional pull answering a live 200 (rolled validator + payload without
+  the row) instead of the usual 304. The mirror's full-replace simply DROPS
+  the row — no error, no tombstone, the owner's card intact, and the skip
+  contract stable on both sides (the honest 304 before, the settled 304
+  after).
+- Island lane — scripts/probe-harddelete.mjs (the 15th probe): the owner's
+  exact scenario against the REAL island bytes: the board boots with the
+  owner's card + the agent's; the agent hard-deletes server-side (payload
+  loses the row + validator rolls); the booted island still shows both (no
+  push channel — the honest before); the sync round's conditional pull
+  answers the live 200 → the ok panel names the updated board → Done reloads
+  → THE ROW IS SIMPLY GONE, the owner's card byte-intact. Plus: the settled
+  304 round claims nothing + reloads nothing; the second hard delete empties
+  the board cleanly; and the row-IN direction (the agent's create rolls the
+  validator the same way) lands on the FA/RTL dark board. 20/20 checks ALL
+  PASS, zero page errors; the engine-pull mock implements the REAL
+  conditional semantics (validator match → 304 skip, mismatch → live 200),
+  the same semantics the Go lane pins in the real engine.
+
+**3. The Phase-6-close re-pin ritual:** PIN_REF/PIN_PACKAGE_VERSION
+47e70cf2/0.4.1.63 → 53315f85/0.4.1.65 (the web's Phase-5 close). A
+KEY-ADDITIVE-ZERO re-pin, mechanically proven: the web commits since the
+S276 pin touched public/js/mcp-settings.js + public/settings.html + sw.js
+ONLY — none island-pinned bytes (RECON §12.3) — and the sync at the tip
+regenerated the island with ONLY the two generated pin-carriers changed
+(web-ref.json + desktop-settings.js's PIN_PACKAGE_VERSION stamp): all 56
+web-copied files byte-identical, --check OK run twice (idempotent), the
+desktop.yml WEB_REF/WEB_VERSION twins moved together (DT-1). The probe
+family re-run on the regenerated island: harddelete + refresh + settings +
+login + logout ALL PASS — the regen carried no behavior change.
+
+**The lane heals (context):** both repos went PUBLIC this session (the
+owner's standing ask — GitHub Actions minutes are free for public repos);
+the account-wide minutes exhaustion that killed the uptime prober, the
+error monitor, and every desktop build since Dec 1 is over. Re-ran: uptime
+#369 + error monitor #54 green (the healthchecks.io "Hibana uptime" check
+recovered through the workflow itself, not a manual ping), and the desktop
+lane cut + SHIPPED v0.1.60-desktop (both builds green, installer + portable
++ checksums attached) — the healed lane from the gap audit. This session's
+push rides the autorelease lane → v0.1.61-desktop, the Phase-6 release.
+
+**Honest limits:** the Windows Wails build itself still runs only on the
+GitHub runner (the Linux sandbox, DT-2); Ali's manual step stays his — open
+the desktop app, let the board sync while an agent deletes a task, confirm
+the card simply disappears (the automated pair above proves both halves; his
+run is the live confirmation on his machine).
