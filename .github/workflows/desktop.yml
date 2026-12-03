@@ -26,8 +26,8 @@ env:
   # source of truth they mirror. This value had drifted to 0.4.1.43 while the
   # pin was 6dd40c0/v0.4.1.44, so every release note since v0.1.38 claimed the
   # wrong embedded web version (same class as the 16a864e WEB_REF bug).
-  WEB_REF: b930b8c7          # the island pin (must match scripts/sync-island.mjs) — the S265 empty-group viewport-stability round (web v0.4.1.53)
-  WEB_VERSION: "0.4.1.53"   # the pin's package version (Release notes carry BOTH)
+  WEB_REF: 47e70cf2          # the island pin (must match scripts/sync-island.mjs) — the S276 MCP v2 Phase-4 trio re-pin (web v0.4.1.63)
+  WEB_VERSION: "0.4.1.63"   # the pin's package version (Release notes carry BOTH)
 
 jobs:
   build:
