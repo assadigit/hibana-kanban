@@ -768,3 +768,26 @@ GitHub runner (the Linux sandbox, DT-2); Ali's manual step stays his — open
 the desktop app, let the board sync while an agent deletes a task, confirm
 the card simply disappears (the automated pair above proves both halves; his
 run is the live confirmation on his machine).
+
+## Session S280-desktop — the real-clients benchmark lands on the web side; the desktop's lane: the RC-8 witness (2026-12-04)
+
+Docs-only on this side — zero island bytes, no re-pin (the web round touched
+HIBANA-MCP-REAL-CLIENTS-TEST-SPEC.md + docs/mcp/CONNECT.md only; the island's
+PIN_REF/PIN_PACKAGE_VERSION stay sealed at 53315f85/0.4.1.65).
+
+**What landed (the web's S280):** the real-client MCP benchmark spec — prove the
+last mile by connecting a throwaway bench user through real chat apps (ChatGPT,
+claude.ai, Z.ai; Grok rides when its MCP surface is verified) and running the
+litmus prompt; plus the CONNECT.md user recipe (ChatGPT section, the generic
+chat-app recipes, the one-message health check).
+
+**The desktop's role in the benchmark (this repo's lane, spec RC-8):** the
+desktop witness — on the prod stage, the desktop app signs in as the bench user,
+lets the board sync, and shows the task the chat agent created plus the marker
+card in its moved column: the end-user proof that a write made by ChatGPT (or
+Claude, or Z.ai) through MCP lands on the Windows desktop the same way it lands
+on the web. The mechanics this rides are already shipped and proven: the
+v0.1.61-desktop sign-out/sign-in account zone, the sync rounds, the explicit
+X-Hibana-Client attribution (so the bench user's Activity timeline tells the
+story), and the hard-delete-never-arrives probe family. No desktop code changes
+for the benchmark; Ali's 5-line witness run is recorded in the spec's RC-8.
