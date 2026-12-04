@@ -791,3 +791,34 @@ v0.1.61-desktop sign-out/sign-in account zone, the sync rounds, the explicit
 X-Hibana-Client attribution (so the bench user's Activity timeline tells the
 story), and the hard-delete-never-arrives probe family. No desktop code changes
 for the benchmark; Ali's 5-line witness run is recorded in the spec's RC-8.
+
+## Session S01-desktop-split — the repo split: hibana-kanban is this repo's name now; the full port moves to the new hibana-desktop (2026-12-04)
+
+The split procedure is `HIBANA-DESKTOP-SPEC.md` §12 (the spec moved to the new
+repo's root and `hibana-source/docs/desktop/` with this split).
+
+**What happened here:** `f6306b3` pointed the updater + the GitHub-access
+token store at `assadigit/hibana-kanban` (installed Kanban apps watch THIS
+repo from v0.1.64 on) → the autorelease lane published **v0.1.64-desktop**;
+the repo was RENAMED from `hibana-desktop` to `hibana-kanban` (GitHub API —
+history, releases, tags and secrets all carried over); `96a6d18` repointed
+`GH_REPO` in the release lane at this repo, added the README archive banner
+(the full app lives in `assadigit/hibana-desktop`), repointed the probe
+fixtures + the Go doc comments, and removed the three HIBANA-DESKTOP-* root
+files (they moved to the new repo's root). That push red the CI pinned-ref
+gate — the `sync-island.mjs` comment repoint sat inside the emitted
+`DESKTOP_UPDATE_JS` template literal (island bytes!) — so `0aedf8e` reverted
+that one file and the lane published **v0.1.66-desktop** (the final Kanban
+release; the v0.1.65-desktop tag exists with NO release — its build failed).
+
+**The new `assadigit/hibana-desktop`** was seeded from this repo's tip
+`95b66d6` (single commit, tagged v0.1.66-desktop, all green, seed release
+published): the Kanban source unchanged, the identity repointed at the new
+repo. The full-port sessions (S01–S30) happen there, on branch `full-port`;
+this repo is the Kanban-only maintenance line — CI green, releases green.
+
+**Honest limits:** the updater continuity (a Kanban build finding
+v0.1.66-desktop here) is verified by the API round (`releases/latest` =
+v0.1.66-desktop with all three assets, the exact URL internal/update polls);
+the full self-update test on a real Windows machine is the next repo's
+S11 Windows-lane check.
