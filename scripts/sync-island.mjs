@@ -1002,7 +1002,7 @@ const HTML_REFRESH_OPS = [
 // installer released, show a button for update. it must update from github
 // and replace without losing data or needing user to re login."). The Go
 // half (internal/update + internal/ui/update.go + main.go's updateLoop)
-// checks github.com/assadigit/hibana-kanban/releases/latest every boot +
+// checks github.com/assadigit/hibana-desktop/releases/latest every boot +
 // every 2 hours against the -X stamped main.Version, downloads the release's
 // own asset (the portable zip preferred — the self-replace; the NSIS
 // installer the fallback — "whether portable or installer released"),
@@ -4125,7 +4125,7 @@ const DESKTOP_UPDATE_JS = `// desktop-update.js — the auto-update round (v0.1.
 // syncs with the internet and github, and if new version, whether portable
 // or installer released, show a button for update. it must update from
 // github and replace without losing data or needing user to re login.").
-// The Go shell checks github.com/assadigit/hibana-kanban/releases/latest at
+// The Go shell checks github.com/assadigit/hibana-desktop/releases/latest at
 // boot + every 2h (main.go updateLoop); THIS controller is the island half:
 // the toolbar Update pill (HIDDEN until a newer release exists — the
 // hibana:update-available event) + the update modal (version line, the
