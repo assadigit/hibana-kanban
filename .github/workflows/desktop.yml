@@ -194,7 +194,7 @@ jobs:
           # workspace) — gh's git-based repo detection fails without a .git dir
           # ("failed to run git: fatal: not a git repository"), run#17's lesson.
           # GH_REPO makes the release call pure API, no git context needed.
-          GH_REPO: assadigit/hibana-desktop
+          GH_REPO: assadigit/hibana-kanban
         run: |
           TAG="${GITHUB_REF##*/}"
           VER="${TAG#v}"; VER="${VER%-desktop}"

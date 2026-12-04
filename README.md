@@ -1,4 +1,14 @@
-# hibana-desktop
+# hibana-kanban
+
+> **Archived: the full app lives in [`assadigit/hibana-desktop`](https://github.com/assadigit/hibana-desktop).**
+>
+> This repository is the **Kanban-only maintenance line** of the Hibana Windows
+> desktop port (it keeps building and releasing the Kanban-only app from here).
+> The full 1:1 desktop client of the whole Hibana web app — Kanban, To-do, Notes,
+> Ideas, offline sync, and every online page — is built in **`hibana-desktop`**
+> per `HIBANA-DESKTOP-SPEC.md` in that repo. Same app identity, same data folder:
+> the full app supersedes the Kanban-only app in place (the split procedure is
+> that spec's Section 12; executed 2026-12-04, session S01).
 
 The **Hibana Kanban Windows desktop port** — a Go + [Wails v2](https://wails.io) + WebView2 +
 `modernc.org/sqlite` application that replicates the web kanban at

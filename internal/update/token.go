@@ -195,7 +195,7 @@ func VerifyToken(ctx context.Context, client *http.Client, apiRoot, repo, token 
 // extra plumbing.
 type TokenStore struct {
 	DataDir string       // the resolved data dir (github-token lives beside session.bin)
-	Repo    string       // "assadigit/hibana-desktop" — the verify round's subject
+	Repo    string       // "assadigit/hibana-kanban" — the verify round's subject
 	Client  *http.Client // optional (tests); nil = a default client
 	APIBase string       // optional (tests); "" = the package apiBase var
 }

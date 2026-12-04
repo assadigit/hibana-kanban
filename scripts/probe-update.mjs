@@ -93,7 +93,7 @@ const AVAILABLE = {
   kind: 'portable',
   size: 7560711,
   notes: 'Desktop 0.1.14 — auto-release: every update to main ships a release.',
-  url: 'https://github.com/assadigit/hibana-desktop/releases/latest',
+  url: 'https://github.com/assadigit/hibana-kanban/releases/latest',
 }
 const probe = {
   authed: true,

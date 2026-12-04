@@ -557,7 +557,7 @@ func fetchChecksums(ctx context.Context, client *http.Client, c *Asset, token st
 // rule keeps data out of the replace path, and a staged download next to the
 // exe would vanish under the installer flow's directory assumptions).
 type Updater struct {
-	Repo    string       // "assadigit/hibana-desktop"
+	Repo    string       // "assadigit/hibana-kanban"
 	Current string       // main.Version ("0.1.13")
 	DataDir string       // the resolved data dir (updates stage under it)
 	Client  *http.Client // optional (tests); nil = a default client
