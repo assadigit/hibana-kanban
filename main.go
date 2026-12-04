@@ -413,7 +413,7 @@ func main() {
 	// the bridge's ApplyUpdate — every phase honest, verified against the
 	// release's own checksums.txt before the swap.
 	updater := &update.Updater{
-		Repo:    "assadigit/hibana-desktop",
+		Repo:    "assadigit/hibana-kanban",
 		Current: Version,
 		DataDir: dataDir,
 	}
@@ -427,7 +427,7 @@ func main() {
 	// covers the private flip + the 60/hr → 5000/hr rate budget.
 	bridge.SetGithubTokenStore(&update.TokenStore{
 		DataDir: dataDir,
-		Repo:    "assadigit/hibana-desktop",
+		Repo:    "assadigit/hibana-kanban",
 	})
 	bridge.SetUpdateCheck(func(ctx context.Context) (update.CheckResult, error) {
 		return updater.Check(ctx)
